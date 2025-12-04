@@ -960,15 +960,20 @@ class AmazonConverseConfig(BaseConfig):
             bedrock_tools = _bedrock_tools_pt(filtered_tools)
 
         # Set anthropic_beta in additional_request_params if we have any beta features
+        # Only add anthropic_beta for Anthropic Claude models
         if anthropic_beta_list:
-            # Remove duplicates while preserving order
-            unique_betas = []
-            seen = set()
-            for beta in anthropic_beta_list:
-                if beta not in seen:
-                    unique_betas.append(beta)
-                    seen.add(beta)
-            additional_request_params["anthropic_beta"] = unique_betas
+            base_model = BedrockModelInfo.get_base_model(model)
+            is_anthropic_model = base_model.startswith("anthropic") or "claude" in base_model.lower()
+            
+            if is_anthropic_model:
+                # Remove duplicates while preserving order
+                unique_betas = []
+                seen = set()
+                for beta in anthropic_beta_list:
+                    if beta not in seen:
+                        unique_betas.append(beta)
+                        seen.add(beta)
+                additional_request_params["anthropic_beta"] = unique_betas
 
         return bedrock_tools, anthropic_beta_list
 
